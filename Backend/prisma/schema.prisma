@@ -1,0 +1,83 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile         Profile?
+  contacts        Contact[]
+  events          Event[]
+  workflow        Workflow?
+  recommendations Recommendation[]
+}
+
+model Profile {
+  id                Int      @id @default(autoincrement())
+  headline          String
+  bio               String
+  emailVerified     Boolean  @default(false)
+  isProfileComplete Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id])
+}
+
+model Contact {
+  id          Int      @id @default(autoincrement())
+  name        String
+  company     String
+  designation String
+  email       String?
+  phone       String?
+  createdAt   DateTime @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+}
+
+model Event {
+  id         Int      @id @default(autoincrement())
+  title      String
+  location   String
+  attendedAt DateTime
+  createdAt  DateTime @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+}
+
+model Workflow {
+  id Int @id @default(autoincrement())
+
+  aiGenerated Boolean @default(false)
+
+  score Int @default(0)
+
+  lastGeneratedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId Int @unique
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Recommendation {
+  id          Int      @id @default(autoincrement())
+  suggestions String
+  createdAt   DateTime @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+}
